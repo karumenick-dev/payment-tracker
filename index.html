@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Payment Tracker</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-  <main>
-    <section id="login-view" class="card narrow" hidden>
-      <h1>Payment Tracker</h1>
+    <section id="login-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
       <form id="login-form">
         <label>Email <input type="email" name="email" autocomplete="username" required></label>
         <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
@@ -19,10 +20,12 @@
     </section>
 
     <section id="app-view" hidden>
-      <header>
-        <h1>Payments</h1>
-        <button id="logout" class="secondary">Log out</button>
+      <header class="banner">
+        <h1><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+        <button id="logout" class="pill"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
       </header>
+      <main>
+      <h2 class="page-title">Payments</h2>
 
       <div class="totals">
         <div class="card"><span>Money in</span><strong id="total-in" class="in"></strong></div>
@@ -67,13 +70,13 @@
         </table>
         <p id="empty" hidden>No payments to show.</p>
       </div>
+      </main>
     </section>
 
     <p id="message" role="alert"></p>
-  </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
