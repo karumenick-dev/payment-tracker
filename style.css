@@ -1,6 +1,5 @@
-/* Look borrowed from the Nyumbani Management System */
 :root {
-  --primary:#2563eb; --primary-hover:#1d4ed8; --brand:#b90000;
+  --primary:#6d28d9; --primary-hover:#5b21b6; --primary-tint:#ede9fe; --brand:#0f3d4c;
   --success:#047857; --success-bg:#d1fae5; --danger:#dc2626; --danger-bg:#fee2e2;
   --bg:#f1f5f9; --card:#fff; --text:#1e293b; --muted:#64748b; --line:#e2e8f0;
   --radius:10px;
@@ -50,7 +49,7 @@ tbody tr:hover { background:#f8fafc; }
 tbody tr:last-child td { border-bottom:0; }
 .num { text-align:right; white-space:nowrap; font-weight:700; }
 td:last-child { white-space:nowrap; }
-td button.secondary { padding:4px 12px; margin-right:6px; border-radius:50px; font-size:.75rem; background:rgba(37,99,235,.1); }
+td button.secondary { padding:4px 12px; margin-right:6px; border-radius:50px; font-size:.75rem; background:var(--primary-tint); }
 td button.secondary:last-child { background:var(--danger-bg); border-color:var(--danger); color:var(--danger); }
 td button.secondary:hover { background:var(--primary); color:#fff; }
 td button.secondary:last-child:hover { background:var(--danger); color:#fff; }
