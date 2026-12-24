@@ -16,10 +16,16 @@ function today() {
   return d.toISOString().slice(0, 10);
 }
 
+// "From" for money in, "To" for money out.
+function updatePartyLabel() {
+  $("party-label").textContent = form.elements.direction.value === "in" ? "From" : "To";
+}
+
 function resetForm() {
   editingId = null;
   form.reset();
   form.elements.paid_on.value = today();
+  updatePartyLabel();
   $("form-title").textContent = $("save").textContent = "Add payment";
   $("cancel").hidden = true;
 }
@@ -83,6 +89,7 @@ function render() {
   }));
   $("empty").hidden = shown.length > 0;
   visible = shown;
+  $("party-heading").textContent = { in: "From", out: "To" }[direction] ?? "From / to";
   $("export").disabled = shown.length === 0;
 }
 
@@ -117,6 +124,7 @@ function edit(p) {
   for (const name of ["paid_on", "direction", "party", "amount", "description"]) {
     form.elements[name].value = p[name];
   }
+  updatePartyLabel();
   $("form-title").textContent = "Edit payment";
   $("save").textContent = "Save changes";
   $("cancel").hidden = false;
@@ -139,7 +147,7 @@ form.addEventListener("submit", async (e) => {
   record.amount = Number(record.amount);
   record.party = record.party.trim();
   record.description = record.description.trim();
-  if (!record.party) return say("Enter who the payment was from or to.");
+  if (!record.party) return say(`Enter who the payment was ${record.direction === "in" ? "from" : "to"}.`);
 
   $("save").disabled = true;
   const table = db.from("payments");
@@ -169,6 +177,7 @@ $("logout").addEventListener("click", async () => {
   if (error) say("Could not log out: " + error.message);
 });
 $("cancel").addEventListener("click", resetForm);
+form.elements.direction.addEventListener("change", updatePartyLabel);
 $("export").addEventListener("click", exportCsv);
 $("filter-month").addEventListener("input", render);
 $("filter-direction").addEventListener("input", render);
