@@ -1,0 +1,31 @@
+:root { --bg:#f4f6f8; --card:#fff; --text:#17202a; --muted:#5d6b79; --line:#dde3e9; --accent:#1f5fbf; --in:#14753f; --out:#b3261e; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--text); }
+main { max-width:900px; margin:0 auto; padding:16px; }
+header { display:flex; justify-content:space-between; align-items:center; }
+h1 { font-size:1.5rem; } h2 { font-size:1.1rem; margin:0; grid-column:1/-1; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:16px; }
+.narrow { max-width:360px; margin:10vh auto; }
+.narrow form { display:grid; gap:12px; }
+label { display:grid; gap:4px; font-size:.85rem; color:var(--muted); }
+input, select, button { font:inherit; font-size:1rem; padding:9px 12px; border-radius:6px; border:1px solid var(--line); min-width:0; }
+button { background:var(--accent); border-color:var(--accent); color:#fff; cursor:pointer; }
+button.secondary { background:#fff; color:var(--accent); }
+button:disabled { opacity:.6; cursor:wait; }
+.totals { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+.totals .card { display:grid; margin:0; } .totals strong { font-size:1.4rem; }
+.totals { margin-bottom:16px; }
+.in { color:var(--in); } .out { color:var(--out); }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
+.wide { grid-column:1/-1; }
+.actions, .filters { display:flex; gap:8px; flex-wrap:wrap; }
+.filters { margin-bottom:12px; }
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); }
+.num { text-align:right; white-space:nowrap; }
+td button { padding:4px 10px; font-size:.85rem; margin-right:4px; }
+td:last-child { white-space:nowrap; }
+#message { color:var(--out); position:sticky; bottom:8px; text-align:center; }
+#message:not(:empty) { background:#fff; border:1px solid var(--out); border-radius:8px; padding:8px; }

@@ -1,0 +1,159 @@
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+const form = $("payment-form");
+const money = new Intl.NumberFormat("en-KE", { style: "currency", currency: CURRENCY });
+
+let payments = [];
+let editingId = null;
+let userId = null;
+
+const say = (text = "") => { $("message").textContent = text; };
+
+function today() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 10);
+}
+
+function resetForm() {
+  editingId = null;
+  form.reset();
+  form.elements.paid_on.value = today();
+  $("form-title").textContent = $("save").textContent = "Add payment";
+  $("cancel").hidden = true;
+}
+
+async function load() {
+  const owner = userId;
+  const all = [];
+  // Supabase returns limited pages, so keep fetching until none are left.
+  for (;;) {
+    const { data, error } = await db.from("payments").select("*")
+      .order("paid_on", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id")
+      .range(all.length, all.length + 999);
+    if (error) return say("Could not load payments: " + error.message);
+    if (!data.length) break;
+    all.push(...data);
+  }
+  if (owner !== userId) return; // logged out while loading
+  payments = all;
+  render();
+}
+
+function cell(text, className = "") {
+  const td = document.createElement("td");
+  td.textContent = text; // textContent, never innerHTML, for stored data
+  td.className = className;
+  return td;
+}
+
+function button(label, onClick) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "secondary";
+  b.textContent = label;
+  b.addEventListener("click", onClick);
+  return b;
+}
+
+function render() {
+  const month = $("filter-month").value;
+  const direction = $("filter-direction").value;
+  const inMonth = payments.filter((p) => !month || p.paid_on.startsWith(month));
+  const shown = inMonth.filter((p) => !direction || p.direction === direction);
+
+  // Totals follow the month filter. Summed in cents to avoid rounding drift.
+  const cents = { in: 0, out: 0 };
+  for (const p of inMonth) cents[p.direction] += Math.round(p.amount * 100);
+  $("total-in").textContent = money.format(cents.in / 100);
+  $("total-out").textContent = money.format(cents.out / 100);
+  $("balance").textContent = money.format((cents.in - cents.out) / 100);
+
+  $("rows").replaceChildren(...shown.map((p) => {
+    const tr = document.createElement("tr");
+    const actions = document.createElement("td");
+    actions.append(button("Edit", () => edit(p)), button("Delete", () => remove(p)));
+    const sign = p.direction === "in" ? "+" : "−";
+    tr.append(cell(p.paid_on), cell(p.party), cell(p.description),
+      cell(sign + money.format(p.amount), "num " + p.direction), actions);
+    return tr;
+  }));
+  $("empty").hidden = shown.length > 0;
+}
+
+function edit(p) {
+  editingId = p.id;
+  for (const name of ["paid_on", "direction", "party", "amount", "description"]) {
+    form.elements[name].value = p[name];
+  }
+  $("form-title").textContent = "Edit payment";
+  $("save").textContent = "Save changes";
+  $("cancel").hidden = false;
+  form.scrollIntoView({ behavior: "smooth" });
+}
+
+async function remove(p) {
+  if (!confirm(`Delete ${money.format(p.amount)} (${p.party})?`)) return;
+  say();
+  const { error } = await db.from("payments").delete().eq("id", p.id);
+  if (error) return say("Could not delete: " + error.message);
+  if (editingId === p.id) resetForm();
+  await load();
+}
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say();
+  const record = Object.fromEntries(new FormData(form));
+  record.amount = Number(record.amount);
+  record.party = record.party.trim();
+  record.description = record.description.trim();
+  if (!record.party) return say("Enter who the payment was from or to.");
+
+  $("save").disabled = true;
+  const table = db.from("payments");
+  const { error } = editingId
+    ? await table.update(record).eq("id", editingId)
+    : await table.insert(record);
+  $("save").disabled = false;
+  if (error) return say("Could not save: " + error.message);
+  resetForm();
+  await load();
+});
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say();
+  const f = e.target;
+  const { error } = await db.auth.signInWithPassword({
+    email: f.elements.email.value,
+    password: f.elements.password.value,
+  });
+  if (error) return say("Login failed: " + error.message);
+  f.reset();
+});
+
+$("logout").addEventListener("click", async () => {
+  const { error } = await db.auth.signOut();
+  if (error) say("Could not log out: " + error.message);
+});
+$("cancel").addEventListener("click", resetForm);
+$("filter-month").addEventListener("input", render);
+$("filter-direction").addEventListener("input", render);
+
+// Fires on page load, login and logout.
+db.auth.onAuthStateChange((_event, session) => {
+  const id = session?.user.id ?? null;
+  $("login-view").hidden = !!id;
+  $("app-view").hidden = !id;
+  if (id === userId) return;
+  userId = id;
+  payments = [];
+  resetForm();
+  render();
+  say();
+  // Deferred: calling Supabase directly inside this callback can deadlock.
+  if (id) setTimeout(load, 0);
+});
