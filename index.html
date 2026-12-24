@@ -7,7 +7,7 @@
   <title>Payment Tracker</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
     <section id="login-view" class="narrow" hidden>
@@ -20,18 +20,12 @@
     </section>
 
     <section id="app-view" hidden>
-      <header class="banner">
+      <header class="banner topbar">
         <h1><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
         <button id="logout" class="pill"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
       </header>
       <main>
-      <h2 class="page-title">Payments</h2>
-
-      <div class="totals">
-        <div class="card"><span>Money in</span><strong id="total-in" class="in"></strong></div>
-        <div class="card"><span>Money out</span><strong id="total-out" class="out"></strong></div>
-        <div class="card"><span>Balance</span><strong id="balance"></strong></div>
-      </div>
+      <div class="layout">
 
       <form id="payment-form" class="card grid">
         <h2 id="form-title">Add payment</h2>
@@ -51,6 +45,13 @@
         </div>
       </form>
 
+      <div class="records">
+      <div class="totals">
+        <div class="card"><span>Money in</span><strong id="total-in" class="in"></strong></div>
+        <div class="card"><span>Money out</span><strong id="total-out" class="out"></strong></div>
+        <div class="card"><span>Balance</span><strong id="balance"></strong></div>
+      </div>
+
       <div class="filters">
         <label>Month <input type="month" id="filter-month"></label>
         <label>Type
@@ -63,12 +64,14 @@
         <button type="button" id="export" class="secondary" style="align-self:end">Export to CSV</button>
       </div>
 
-      <div class="card table-wrap">
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Payments list">
         <table>
           <thead><tr><th>Date</th><th>From / to</th><th>Description</th><th class="num">Amount</th><th>Actions</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <p id="empty" hidden>No payments to show.</p>
+      </div>
+      </div>
       </div>
       </main>
     </section>
