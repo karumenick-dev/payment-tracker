@@ -4,6 +4,7 @@ const form = $("payment-form");
 const money = new Intl.NumberFormat("en-KE", { style: "currency", currency: CURRENCY });
 
 let payments = [];
+let visible = []; // the rows currently on screen, used by the export
 let editingId = null;
 let userId = null;
 
@@ -81,6 +82,34 @@ function render() {
     return tr;
   }));
   $("empty").hidden = shown.length > 0;
+  visible = shown;
+  $("export").disabled = shown.length === 0;
+}
+
+function csvField(value) {
+  let text = String(value ?? "");
+  // Stop spreadsheets from running text that looks like a formula.
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  return `"${text.replaceAll('"', '""')}"`;
+}
+
+function exportCsv() {
+  const header = ["Date", "Type", "From / to", "Description", `Amount (${CURRENCY})`].map(csvField);
+  const lines = visible.map((p) => [
+    csvField(p.paid_on),
+    csvField(p.direction === "in" ? "Money in" : "Money out"),
+    csvField(p.party),
+    csvField(p.description),
+    Number(p.amount).toFixed(2),
+  ]);
+  const csv = [header, ...lines].map((row) => row.join(",")).join("\r\n");
+  // The BOM makes Excel read accented characters correctly.
+  const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `payments-${$("filter-month").value || "all"}-${today()}.csv`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function edit(p) {
@@ -140,6 +169,7 @@ $("logout").addEventListener("click", async () => {
   if (error) say("Could not log out: " + error.message);
 });
 $("cancel").addEventListener("click", resetForm);
+$("export").addEventListener("click", exportCsv);
 $("filter-month").addEventListener("input", render);
 $("filter-direction").addEventListener("input", render);
 
