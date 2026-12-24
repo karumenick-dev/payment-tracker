@@ -1,3 +1,4 @@
+/* Layout from Nyumbani; petrol header, violet buttons */
 :root {
   --primary:#6d28d9; --primary-hover:#5b21b6; --primary-tint:#ede9fe; --brand:#0f3d4c;
   --success:#047857; --success-bg:#d1fae5; --danger:#dc2626; --danger-bg:#fee2e2;
@@ -61,3 +62,23 @@ td button.secondary:last-child:hover { background:var(--danger); color:#fff; }
 
 #message { color:var(--danger); position:sticky; bottom:8px; text-align:center; }
 #message:not(:empty) { background:#fff; border:1px solid var(--danger); border-radius:var(--radius); padding:8px; margin:8px 16px; }
+
+/* Two-column layout: form on the left, records on the right */
+.topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:16px 28px; }
+.topbar h1 { font-size:clamp(1.5rem, 4vw, 2rem); }
+.topbar .pill { margin-top:0; }
+#app-view main { max-width:1400px; padding:20px; }
+.records, #payment-form { min-width:0; }
+.layout { display:grid; grid-template-columns:300px minmax(0,1fr); gap:20px; align-items:start; }
+#payment-form { grid-template-columns:1fr; margin:0; }
+.totals .card { flex-basis:180px; }
+/* The list scrolls inside its own box; headings stay in view */
+.table-wrap { max-height:max(320px, calc(100vh - 340px)); overflow:auto; margin-bottom:0; }
+th { position:sticky; top:0; z-index:1; }
+th, td { padding:12px 14px; }
+@media (max-width:860px) {
+  .layout { grid-template-columns:minmax(0,1fr); }
+  .records { min-width:0; }
+  .table-wrap { max-height:65vh; }
+  .topbar { padding:14px 16px; }
+}
