@@ -36,7 +36,7 @@
             <option value="out">Money out</option>
           </select>
         </label>
-        <label>From / to <input name="party" maxlength="100" required></label>
+        <label><span id="party-label">From</span> <input name="party" maxlength="100" required></label>
         <label>Amount <input type="number" name="amount" min="0.01" max="9999999999.99" step="0.01" inputmode="decimal" required></label>
         <label class="wide">Description <input name="description" maxlength="200"></label>
         <div class="actions wide">
@@ -66,7 +66,7 @@
 
       <div class="card table-wrap" tabindex="0" role="region" aria-label="Payments list">
         <table>
-          <thead><tr><th>Date</th><th>From / to</th><th>Description</th><th class="num">Amount</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Date</th><th id="party-heading">From / to</th><th>Description</th><th class="num">Amount</th><th>Actions</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <p id="empty" hidden>No payments to show.</p>
@@ -80,6 +80,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="config.js"></script>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
