@@ -90,7 +90,7 @@ function render() {
   $("empty").hidden = shown.length > 0;
   visible = shown;
   $("party-heading").textContent = { in: "From", out: "To" }[direction] ?? "From / to";
-  $("export").disabled = shown.length === 0;
+  for (const id of ["export", "export-excel", "export-pdf"]) $(id).disabled = shown.length === 0;
 }
 
 function csvField(value) {
@@ -98,6 +98,34 @@ function csvField(value) {
   // Stop spreadsheets from running text that looks like a formula.
   if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
   return `"${text.replaceAll('"', '""')}"`;
+}
+
+function saveFile(blob, extension) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `payments-${$("filter-month").value || "all"}-${today()}.${extension}`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function exportExcel() {
+  say();
+  try {
+    const data = await makeExcel(visible, CURRENCY);
+    saveFile(new Blob([data], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "xlsx");
+  } catch (error) {
+    say("Could not create the Excel file: " + error.message);
+  }
+}
+
+function exportPdf() {
+  say();
+  try {
+    saveFile(makePdf(visible, CURRENCY).output("blob"), "pdf");
+  } catch (error) {
+    say("Could not create the PDF: " + error.message);
+  }
 }
 
 function exportCsv() {
@@ -111,12 +139,7 @@ function exportCsv() {
   ]);
   const csv = [header, ...lines].map((row) => row.join(",")).join("\r\n");
   // The BOM makes Excel read accented characters correctly.
-  const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `payments-${$("filter-month").value || "all"}-${today()}.csv`;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  saveFile(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }), "csv");
 }
 
 function edit(p) {
@@ -179,6 +202,8 @@ $("logout").addEventListener("click", async () => {
 $("cancel").addEventListener("click", resetForm);
 form.elements.direction.addEventListener("change", updatePartyLabel);
 $("export").addEventListener("click", exportCsv);
+$("export-excel").addEventListener("click", exportExcel);
+$("export-pdf").addEventListener("click", exportPdf);
 $("filter-month").addEventListener("input", render);
 $("filter-direction").addEventListener("input", render);
 
