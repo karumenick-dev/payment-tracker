@@ -7,7 +7,8 @@
   <title>Payment Tracker</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="theme.js"></script>
 </head>
 <body>
     <section id="login-view" class="narrow" hidden>
@@ -16,13 +17,17 @@
         <label>Email <input type="email" name="email" autocomplete="username" required></label>
         <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
         <button>Log in</button>
+        <button type="button" class="secondary theme-toggle"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span>Dark</span></button>
       </form>
     </section>
 
     <section id="app-view" hidden>
       <header class="banner topbar">
         <h1><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
-        <button id="logout" class="pill"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
+        <div class="actions">
+          <button type="button" class="pill theme-toggle"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span>Dark</span></button>
+          <button id="logout" class="pill"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
+        </div>
       </header>
       <main>
       <div class="layout">
@@ -88,4 +93,4 @@
   <script src="export.js"></script>
   <script src="app.js?v=4"></script>
 </body>
-</html>
+</html> 
