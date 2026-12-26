@@ -193,36 +193,106 @@ $("login-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   say();
   const f = e.target;
+  const check = captcha(f);
+  if (!check) return;
   const { error } = await db.auth.signInWithPassword({
     email: f.elements.email.value,
     password: f.elements.password.value,
+    options: { captchaToken: check.token },
   });
+  resetCaptcha(f);
   if (error) return say("Login failed: " + error.message);
   f.reset();
 });
 
-function showForgot(show) {
+// CAPTCHA: does nothing until TURNSTILE_SITE_KEY is set in config.js.
+function showCaptcha(f) {
+  const box = f.querySelector(".captcha");
+  if (!TURNSTILE_SITE_KEY || !window.turnstile || box.dataset.widget) return;
+  box.dataset.widget = turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, size: "flexible" });
+}
+
+// Returns { token } to send with the request, or null if the check isn't done.
+function captcha(f) {
+  if (!TURNSTILE_SITE_KEY) return { token: undefined };
+  const widget = f.querySelector(".captcha").dataset.widget;
+  const token = widget && turnstile.getResponse(widget);
+  if (token) return { token };
+  say(widget ? "Please complete the security check." : "Security check didn't load. Refresh the page.");
+  return null;
+}
+
+function resetCaptcha(f) { // each token works only once
+  const widget = f.querySelector(".captcha").dataset.widget;
+  if (widget) turnstile.reset(widget);
+}
+
+let guest = "login"; // which logged-out screen is showing
+function showGuest(name) {
+  guest = name;
   say();
-  $("login-view").hidden = show;
-  $("forgot-view").hidden = !show;
+  for (const view of ["login", "forgot", "signup"]) $(view + "-view").hidden = view !== name;
+  showCaptcha($(name + "-form"));
 }
 $("show-forgot").addEventListener("click", () => {
   $("forgot-form").elements.email.value = $("login-form").elements.email.value;
-  showForgot(true);
+  showGuest("forgot");
 });
-$("back-to-login").addEventListener("click", () => showForgot(false));
+$("back-to-login").addEventListener("click", () => showGuest("login"));
+$("show-signup").addEventListener("click", () => showGuest("signup"));
+$("signup-back").addEventListener("click", () => showGuest("login"));
 
 $("forgot-form").addEventListener("submit", async (e) => {
   e.preventDefault();
   say();
+  const f = e.target;
+  const check = captcha(f);
+  if (!check) return;
   const submit = e.submitter;
   submit.disabled = true;
-  const { error } = await db.auth.resetPasswordForEmail(e.target.elements.email.value, {
+  const { error } = await db.auth.resetPasswordForEmail(f.elements.email.value, {
     redirectTo: location.origin + location.pathname, // back to this site
+    captchaToken: check.token,
   });
+  resetCaptcha(f);
   submit.disabled = false;
   if (error) return say("Could not send the email: " + error.message);
   say("Reset link sent if the account exists.", true);
+});
+
+$("signup-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say();
+  const f = e.target;
+  const password = f.elements.password.value;
+  if (password !== f.elements.confirm.value) return say("The two passwords don't match.");
+  const check = captcha(f);
+  if (!check) return;
+  const submit = e.submitter;
+  submit.disabled = true;
+  const { data, error } = await db.auth.signUp({
+    email: f.elements.email.value,
+    password,
+    options: { emailRedirectTo: location.origin + location.pathname, captchaToken: check.token },
+  });
+  resetCaptcha(f);
+  submit.disabled = false;
+  if (error) return say("Could not create the account: " + error.message);
+  f.reset();
+  if (!data.session) {
+    showGuest("login");
+    say("Check your email to confirm your account.", true);
+  }
+});
+
+$("delete-account").addEventListener("click", async () => {
+  const answer = prompt("This permanently deletes your account and all your payments. Type DELETE to confirm.");
+  if (answer !== "DELETE") return;
+  say();
+  const { error } = await db.rpc("delete_own_account");
+  if (error) return say("Could not delete the account: " + error.message);
+  await db.auth.signOut({ scope: "local" });
+  say("Your account and records were deleted.", true);
 });
 
 $("reset-form").addEventListener("submit", async (e) => {
@@ -267,11 +337,13 @@ function showView(session) {
   const id = resetting ? null : session?.user.id ?? null;
   $("reset-view").hidden = !resetting;
   $("app-view").hidden = !id;
-  if (session) $("forgot-view").hidden = true;
-  $("login-view").hidden = !!session || !$("forgot-view").hidden;
+  if (session) guest = "login";
+  for (const view of ["login", "forgot", "signup"]) $(view + "-view").hidden = !!session || view !== guest;
+  if (!session) showCaptcha($(guest + "-form"));
   if (id === userId) return;
   userId = id;
   payments = [];
+  $("filter-month").value = $("filter-direction").value = "";
   resetForm();
   render();
   say();
