@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy notice - Payment Tracker</title>
+  <link rel="stylesheet" href="style.css?v=8">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <main class="doc card">
+    <h1>Privacy notice</h1>
+    <p>Last updated: 26 December 2026</p>
+
+    <h2>What we store</h2>
+    <ul>
+      <li>Your email address and a protected (hashed) version of your password.</li>
+      <li>The payments you enter: date, type, name, amount and description.</li>
+      <li>Basic technical records, such as sign-in times and IP address, kept by our service providers for security.</li>
+    </ul>
+
+    <h2>Why</h2>
+    <p>Only to run your account and show you your records. We don't sell your data or use it for advertising.</p>
+
+    <h2>Who can see it</h2>
+    <p>Other users can't see your records. The person who runs this site has administrator access to the database and is technically able to see them.</p>
+
+    <h2>Services we rely on</h2>
+    <ul>
+      <li>Supabase stores accounts and payments, on servers in Ireland.</li>
+      <li>GitHub Pages hosts the website.</li>
+      <li>An email provider delivers account emails.</li>
+      <li>Cloudflare Turnstile may check that sign-ins come from a person.</li>
+      <li>Google Fonts, jsDelivr and cdnjs deliver fonts, icons and code.</li>
+    </ul>
+
+    <h2>On your device</h2>
+    <p>Your browser keeps you signed in and remembers light or dark mode. We don't use advertising or tracking cookies.</p>
+
+    <h2>Your choices</h2>
+    <p>You can edit or delete any payment and download your records. <strong>Delete my account</strong> removes your account and payments from the database. Files you have downloaded stay on your device. You can also ask for a copy or correction of your data, or complain to Kenya's Office of the Data Protection Commissioner.</p>
+
+    <h2>Contact</h2>
+    <p id="contact">Contact the person who shared this site with you.</p>
+    <p><a href="./">Back to Payment Tracker</a></p>
+  </main>
+  <script src="config.js?v=2"></script>
+  <script>
+    if (CONTACT_EMAIL) document.getElementById("contact").textContent = "Email " + CONTACT_EMAIL;
+  </script>
+</body>
+</html>
