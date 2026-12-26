@@ -7,7 +7,7 @@
   <title>Payment Tracker</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=7">
+  <link rel="stylesheet" href="style.css?v=8">
   <script src="theme.js"></script>
 </head>
 <body>
@@ -16,7 +16,9 @@
       <form id="login-form">
         <label>Email <input type="email" name="email" autocomplete="username" required></label>
         <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+        <div class="captcha"></div>
         <button>Log in</button>
+        <button type="button" id="show-signup" class="secondary">Create account</button>
         <button type="button" id="show-forgot" class="link">Forgot password?</button>
         <button type="button" class="secondary theme-toggle"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span>Dark</span></button>
       </form>
@@ -27,8 +29,23 @@
       <form id="forgot-form">
         <p>Enter your email and we'll send you a link to set a new password.</p>
         <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <div class="captcha"></div>
         <button>Send reset link</button>
         <button type="button" id="back-to-login" class="link">Back to log in</button>
+      </form>
+    </section>
+
+    <section id="signup-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+      <form id="signup-form">
+        <p>Create an account to track your own money. Only you can see your records in the app.</p>
+        <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <label>Password <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm password <input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+        <label class="check"><input type="checkbox" required> <span>I have read the <a href="privacy.html" target="_blank">privacy notice</a></span></label>
+        <div class="captcha"></div>
+        <button>Create account</button>
+        <button type="button" id="signup-back" class="link">Back to log in</button>
       </form>
     </section>
 
@@ -102,6 +119,7 @@
       </div>
       </div>
       </div>
+      <p class="account"><a href="privacy.html" target="_blank">Privacy notice</a> <button type="button" id="delete-account" class="link danger">Delete my account</button></p>
       </main>
     </section>
 
@@ -111,8 +129,9 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-  <script src="config.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+  <script src="config.js?v=2"></script>
   <script src="export.js"></script>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>
