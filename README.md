@@ -6,7 +6,7 @@ Track money in and money out. Each account sees only its own records.
 - Sign up, log in and reset a forgotten password, with optional CAPTCHA
 - Add, edit and delete payments, with running totals and filters
 - Export to CSV, Excel and PDF
-- Change history of added, edited and deleted payments
+- Change history of added, edited and deleted payments, downloadable as CSV, Excel or PDF
 - Light and dark mode
 - Privacy notice and account deletion
 
