@@ -92,3 +92,8 @@ th, td { padding:12px 14px; }
 }
 :root[data-theme="dark"] .pill { border:1px solid #475569; }
 :root[data-theme="dark"] td button.secondary:last-child:hover { color:#1e293b; }
+
+/* Password reset */
+.narrow form p { font-size:.95rem; color:var(--muted); }
+button.link, button.link:hover { background:none; border:0; color:var(--accent); padding:0; font-weight:400; text-decoration:underline; }
+#message.success:not(:empty) { color:var(--success); border-color:var(--success); }
