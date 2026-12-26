@@ -106,11 +106,11 @@ function csvField(value) {
   return `"${text.replaceAll('"', '""')}"`;
 }
 
-function saveFile(blob, extension) {
+function saveFile(blob, extension, name = `payments-${$("filter-month").value || "all"}`) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `payments-${$("filter-month").value || "all"}-${today()}.${extension}`;
+  link.download = `${name}-${today()}.${extension}`;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -147,6 +147,100 @@ function exportCsv() {
   // The BOM makes Excel read accented characters correctly.
   saveFile(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }), "csv");
 }
+
+// Change history. The database writes it; the site can only read it.
+const historyFields = {
+  paid_on: "Date", direction: "Type", party: "From / to", description: "Description", amount: "Amount",
+};
+let entries = [];
+
+const show = (name, value) =>
+  name === "amount" ? money.format(value)
+  : name === "direction" ? (value === "in" ? "Money in" : "Money out")
+  : value || "(empty)";
+
+const summary = (p) => [
+  `${show("direction", p.direction)} ${money.format(p.amount)}`, p.party, p.description, "dated " + p.paid_on,
+].filter(Boolean).join(" · ");
+
+function describe(h) {
+  if (h.action !== "edited") return [summary(h.new_data ?? h.old_data)];
+  const changes = Object.keys(historyFields)
+    .filter((name) => h.old_data[name] !== h.new_data[name])
+    .map((name) => `${historyFields[name]}: ${show(name, h.old_data[name])} → ${show(name, h.new_data[name])}`);
+  return [summary(h.new_data), ...changes];
+}
+
+const when = (h) => new Date(h.changed_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+
+async function fetchHistory(before) {
+  let query = db.from("payment_history").select("*").order("id", { ascending: false }).limit(100);
+  if (before) query = query.lt("id", before);
+  return query;
+}
+
+function historyItem(h) {
+  const li = document.createElement("li");
+  const head = document.createElement("div");
+  const tag = document.createElement("span");
+  tag.className = "tag " + h.action;
+  tag.textContent = h.action;
+  const time = document.createElement("time");
+  time.textContent = when(h);
+  head.append(tag, time);
+  li.append(head, ...describe(h).map((text, i) => {
+    const line = document.createElement("p");
+    line.textContent = text; // textContent, never innerHTML, for stored data
+    if (i) line.className = "change";
+    return line;
+  }));
+  return li;
+}
+
+async function showHistory(older = false) {
+  const owner = userId;
+  if (!older) {
+    entries = [];
+    $("history-list").replaceChildren();
+    $("history-more").hidden = $("history-export").hidden = true;
+    $("history-note").textContent = "Loading…";
+    $("history").showModal();
+  }
+  $("history-more").disabled = true;
+  const { data, error } = await fetchHistory(older ? entries.at(-1)?.id : null);
+  $("history-more").disabled = false;
+  if (owner !== userId) return;
+  if (error) return void ($("history-note").textContent = "Could not load the history: " + error.message);
+  entries.push(...data);
+  $("history-list").append(...data.map(historyItem));
+  $("history-more").hidden = data.length < 100;
+  $("history-export").hidden = entries.length === 0;
+  $("history-note").textContent = entries.length ? "Newest first." : "No changes recorded yet.";
+}
+
+async function exportHistory() {
+  const owner = userId;
+  const all = [];
+  for (;;) {
+    const { data, error } = await fetchHistory(all.at(-1)?.id);
+    if (error) return void ($("history-note").textContent = "Could not download the history: " + error.message);
+    if (!data.length) break;
+    all.push(...data);
+  }
+  if (owner !== userId) return;
+  const header = ["Changed at", "Action", "Payment", "What changed"].map(csvField);
+  const lines = all.map((h) => {
+    const [main, ...changes] = describe(h);
+    return [when(h), h.action, main, changes.join("; ")].map(csvField);
+  });
+  const csv = [header, ...lines].map((row) => row.join(",")).join("\r\n");
+  saveFile(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }), "csv", "payment-history");
+}
+
+$("show-history").addEventListener("click", () => showHistory());
+$("history-more").addEventListener("click", () => showHistory(true));
+$("history-export").addEventListener("click", exportHistory);
+$("history-close").addEventListener("click", () => $("history").close());
 
 function edit(p) {
   editingId = p.id;
@@ -286,7 +380,7 @@ $("signup-form").addEventListener("submit", async (e) => {
 });
 
 $("delete-account").addEventListener("click", async () => {
-  const answer = prompt("This permanently deletes your account and all your payments. Type DELETE to confirm.");
+  const answer = prompt("This permanently deletes your account, all your payments and their change history. Type DELETE to confirm.");
   if (answer !== "DELETE") return;
   say();
   const { error } = await db.rpc("delete_own_account");
@@ -343,6 +437,10 @@ function showView(session) {
   if (id === userId) return;
   userId = id;
   payments = [];
+  // Don't leave one person's history on screen for the next.
+  $("history").close();
+  entries = [];
+  $("history-list").replaceChildren();
   $("filter-month").value = $("filter-direction").value = "";
   resetForm();
   render();
