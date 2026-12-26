@@ -7,7 +7,7 @@
   <title>Payment Tracker</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <script src="theme.js"></script>
 </head>
 <body>
@@ -17,7 +17,29 @@
         <label>Email <input type="email" name="email" autocomplete="username" required></label>
         <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
         <button>Log in</button>
+        <button type="button" id="show-forgot" class="link">Forgot password?</button>
         <button type="button" class="secondary theme-toggle"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span>Dark</span></button>
+      </form>
+    </section>
+
+    <section id="forgot-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+      <form id="forgot-form">
+        <p>Enter your email and we'll send you a link to set a new password.</p>
+        <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <button>Send reset link</button>
+        <button type="button" id="back-to-login" class="link">Back to log in</button>
+      </form>
+    </section>
+
+    <section id="reset-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+      <form id="reset-form">
+        <p>Choose a new password of at least 8 characters.</p>
+        <label>New password <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm new password <input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+        <button>Save new password</button>
+        <button type="button" id="cancel-reset" class="link">Cancel</button>
       </form>
     </section>
 
@@ -91,6 +113,6 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="config.js"></script>
   <script src="export.js"></script>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>
