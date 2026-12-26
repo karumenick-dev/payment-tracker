@@ -111,3 +111,19 @@ button.link.danger { color:var(--danger); }
 .doc { max-width:680px; margin:24px auto; padding:0 16px; }
 .doc h2 { font-size:1.1rem; margin:20px 0 6px; }
 .doc ul { padding-left:20px; }
+
+/* Change history */
+dialog { width:min(560px, calc(100% - 32px)); max-height:80vh; margin:auto; padding:20px; border:1px solid var(--line); border-radius:var(--radius); background:var(--card); color:var(--text); overflow:auto; }
+dialog::backdrop { background:rgba(15,23,42,.6); }
+.history-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.history-head h2 { font-size:1.2rem; }
+#history-note { color:var(--muted); font-size:.85rem; }
+#history-list { list-style:none; margin:10px 0 14px; }
+#history-list li { padding:10px 0; border-top:1px solid var(--line); font-size:.9rem; overflow-wrap:anywhere; }
+#history-list li div { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:4px; }
+#history-list time { color:var(--muted); font-size:.8rem; }
+#history-list .change { font-weight:700; }
+.tag { padding:2px 10px; border-radius:50px; font-size:.7rem; font-weight:700; text-transform:uppercase; }
+.tag.added { background:var(--success-bg); color:#047857; }
+.tag.edited { background:#ede9fe; color:#5b21b6; }
+.tag.deleted { background:#fee2e2; color:#b91c1c; }
