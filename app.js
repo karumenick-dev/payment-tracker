@@ -1,3 +1,6 @@
+// Read these before Supabase processes and clears the address bar.
+const linkParams = new URLSearchParams(location.hash.slice(1));
+let recovering = linkParams.get("type") === "recovery"; // arrived from a reset email
 const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 const form = $("payment-form");
@@ -8,7 +11,10 @@ let visible = []; // the rows currently on screen, used by the export
 let editingId = null;
 let userId = null;
 
-const say = (text = "") => { $("message").textContent = text; };
+const say = (text = "", ok = false) => {
+  $("message").textContent = text;
+  $("message").classList.toggle("success", ok);
+};
 
 function today() {
   const d = new Date();
@@ -195,6 +201,53 @@ $("login-form").addEventListener("submit", async (e) => {
   f.reset();
 });
 
+function showForgot(show) {
+  say();
+  $("login-view").hidden = show;
+  $("forgot-view").hidden = !show;
+}
+$("show-forgot").addEventListener("click", () => {
+  $("forgot-form").elements.email.value = $("login-form").elements.email.value;
+  showForgot(true);
+});
+$("back-to-login").addEventListener("click", () => showForgot(false));
+
+$("forgot-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say();
+  const submit = e.submitter;
+  submit.disabled = true;
+  const { error } = await db.auth.resetPasswordForEmail(e.target.elements.email.value, {
+    redirectTo: location.origin + location.pathname, // back to this site
+  });
+  submit.disabled = false;
+  if (error) return say("Could not send the email: " + error.message);
+  say("If that email has an account, a reset link is on its way. Check your inbox and spam folder.", true);
+});
+
+$("reset-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  say();
+  const f = e.target;
+  const password = f.elements.password.value;
+  if (password !== f.elements.confirm.value) return say("The two passwords don't match.");
+  const submit = e.submitter;
+  submit.disabled = true;
+  const { error } = await db.auth.updateUser({ password });
+  submit.disabled = false;
+  if (error) return say("Could not change the password: " + error.message);
+  f.reset();
+  await db.auth.signOut({ scope: "others" }); // end sessions on other devices
+  recovering = false;
+  const { data } = await db.auth.getSession();
+  showView(data.session);
+  say("Your password has been changed.", true);
+});
+
+$("cancel-reset").addEventListener("click", async () => {
+  await db.auth.signOut({ scope: "local" });
+});
+
 $("logout").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
   if (error) say("Could not log out: " + error.message);
@@ -207,17 +260,31 @@ $("export-pdf").addEventListener("click", exportPdf);
 $("filter-month").addEventListener("input", render);
 $("filter-direction").addEventListener("input", render);
 
-// Fires on page load, login and logout.
-db.auth.onAuthStateChange((_event, session) => {
-  const id = session?.user.id ?? null;
-  $("login-view").hidden = !!id;
+function showView(session) {
+  if (!session) recovering = false;
+  const resetting = !!session && recovering;
+  // Payments stay hidden until a new password has been saved.
+  const id = resetting ? null : session?.user.id ?? null;
+  $("reset-view").hidden = !resetting;
   $("app-view").hidden = !id;
+  if (session) $("forgot-view").hidden = true;
+  $("login-view").hidden = !!session || !$("forgot-view").hidden;
   if (id === userId) return;
   userId = id;
   payments = [];
   resetForm();
   render();
   say();
-  // Deferred: calling Supabase directly inside this callback can deadlock.
+  // Deferred: calling Supabase directly inside the auth callback can deadlock.
   if (id) setTimeout(load, 0);
+}
+
+// Fires on page load, login, logout and when a reset link is opened.
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY") recovering = true;
+  showView(session);
 });
+
+if (linkParams.get("error")) {
+  say("That link is invalid or has expired. Use \"Forgot password?\" to get a new one.");
+}
