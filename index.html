@@ -7,7 +7,7 @@
   <title>Payment Tracker</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=8">
+  <link rel="stylesheet" href="style.css?v=9">
   <script src="theme.js"></script>
 </head>
 <body>
@@ -65,6 +65,7 @@
         <h1><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
         <div class="actions">
           <button type="button" class="pill theme-toggle"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span>Dark</span></button>
+          <button type="button" id="show-history" class="pill"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> History</button>
           <button id="logout" class="pill"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
         </div>
       </header>
@@ -123,6 +124,19 @@
       </main>
     </section>
 
+    <dialog id="history" aria-labelledby="history-title">
+      <div class="history-head">
+        <h2 id="history-title">Change history</h2>
+        <button type="button" id="history-close" class="link">Close</button>
+      </div>
+      <p id="history-note"></p>
+      <ul id="history-list"></ul>
+      <div class="actions">
+        <button type="button" id="history-more" class="secondary" hidden>Show older</button>
+        <button type="button" id="history-export" class="secondary">Download history (CSV)</button>
+      </div>
+    </dialog>
+
     <p id="message" role="alert"></p>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
@@ -132,6 +146,6 @@
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
   <script src="config.js?v=2"></script>
   <script src="export.js"></script>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
