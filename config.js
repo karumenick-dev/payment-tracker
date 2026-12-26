@@ -7,4 +7,4 @@ const CURRENCY = "KES";
 // Cloudflare Turnstile SITE key (not the secret key). Leave "" until you set up CAPTCHA.
 const TURNSTILE_SITE_KEY = "0x4AAAAAAHCUBO9JUhgo27cz";
 // Shown on the privacy notice so people can reach you.
-const CONTACT_EMAIL = "";
+const CONTACT_EMAIL = "you@example.com";
