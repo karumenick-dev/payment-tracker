@@ -202,7 +202,7 @@ async function showHistory(older = false) {
   if (!older) {
     entries = [];
     $("history-list").replaceChildren();
-    $("history-more").hidden = $("history-export").hidden = true;
+    $("history-more").hidden = $("history-downloads").hidden = true;
     $("history-note").textContent = "Loading…";
     $("history").showModal();
   }
@@ -214,32 +214,57 @@ async function showHistory(older = false) {
   entries.push(...data);
   $("history-list").append(...data.map(historyItem));
   $("history-more").hidden = data.length < 100;
-  $("history-export").hidden = entries.length === 0;
+  $("history-downloads").hidden = entries.length === 0;
   $("history-note").textContent = entries.length ? "Newest first." : "No changes recorded yet.";
 }
 
-async function exportHistory() {
+// Every entry, not only the ones on screen, ready for the download.
+async function allHistory() {
   const owner = userId;
   const all = [];
   for (;;) {
     const { data, error } = await fetchHistory(all.at(-1)?.id);
-    if (error) return void ($("history-note").textContent = "Could not download the history: " + error.message);
+    if (error) throw new Error(error.message);
     if (!data.length) break;
     all.push(...data);
   }
-  if (owner !== userId) return;
-  const header = ["Changed at", "Action", "Payment", "What changed"].map(csvField);
-  const lines = all.map((h) => {
-    const [main, ...changes] = describe(h);
-    return [when(h), h.action, main, changes.join("; ")].map(csvField);
+  if (owner !== userId) return null; // logged out while loading
+  return all.map((h) => {
+    const [payment, ...changes] = describe(h);
+    return { when: when(h), action: h.action, payment, changes };
   });
-  const csv = [header, ...lines].map((row) => row.join(",")).join("\r\n");
-  saveFile(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }), "csv", "payment-history");
+}
+
+async function downloadHistory(format) {
+  const buttons = [...$("history-downloads").querySelectorAll("button")];
+  buttons.forEach((b) => (b.disabled = true));
+  try {
+    const list = await allHistory();
+    if (!list) return;
+    let blob;
+    if (format === "xlsx") {
+      blob = new Blob([await makeHistoryExcel(list)], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    } else if (format === "pdf") {
+      blob = makeHistoryPdf(list).output("blob");
+    } else {
+      const header = HISTORY_HEAD.map(csvField);
+      const lines = list.map((e) => [e.when, e.action, e.payment, e.changes.join("; ")].map(csvField));
+      const csv = [header, ...lines].map((row) => row.join(",")).join("\r\n");
+      blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+    }
+    saveFile(blob, format, "payment-history");
+  } catch (error) {
+    $("history-note").textContent = "Could not download the history: " + error.message;
+  } finally {
+    buttons.forEach((b) => (b.disabled = false));
+  }
 }
 
 $("show-history").addEventListener("click", () => showHistory());
 $("history-more").addEventListener("click", () => showHistory(true));
-$("history-export").addEventListener("click", exportHistory);
+for (const format of ["csv", "xlsx", "pdf"]) {
+  $("history-" + format).addEventListener("click", () => downloadHistory(format));
+}
 $("history-close").addEventListener("click", () => $("history").close());
 
 function edit(p) {
