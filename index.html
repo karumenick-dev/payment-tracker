@@ -7,7 +7,7 @@
   <title>Payment Tracker</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
-  <link rel="stylesheet" href="style.css?v=9">
+  <link rel="stylesheet" href="style.css?v=10">
   <script src="theme.js"></script>
 </head>
 <body>
@@ -133,7 +133,12 @@
       <ul id="history-list"></ul>
       <div class="actions">
         <button type="button" id="history-more" class="secondary" hidden>Show older</button>
-        <button type="button" id="history-export" class="secondary">Download history (CSV)</button>
+      </div>
+      <div class="actions" id="history-downloads">
+        <span>Download history:</span>
+        <button type="button" id="history-csv" class="secondary">CSV</button>
+        <button type="button" id="history-xlsx" class="secondary">Excel</button>
+        <button type="button" id="history-pdf" class="secondary">PDF</button>
       </div>
     </dialog>
 
@@ -145,7 +150,7 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
   <script src="config.js?v=2"></script>
-  <script src="export.js"></script>
-  <script src="app.js?v=8"></script>
+  <script src="export.js?v=2"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>
