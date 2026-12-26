@@ -222,7 +222,7 @@ $("forgot-form").addEventListener("submit", async (e) => {
   });
   submit.disabled = false;
   if (error) return say("Could not send the email: " + error.message);
-  say("If that email has an account, a reset link is on its way. Check your inbox and spam folder.", true);
+  say("Reset link sent if the account exists.", true);
 });
 
 $("reset-form").addEventListener("submit", async (e) => {
@@ -286,5 +286,5 @@ db.auth.onAuthStateChange((event, session) => {
 });
 
 if (linkParams.get("error")) {
-  say("That link is invalid or has expired. Use \"Forgot password?\" to get a new one.");
+  say("Link expired. Please request a new one.");
 }
