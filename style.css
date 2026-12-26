@@ -100,3 +100,14 @@ button.link, button.link:hover { background:none; border:0; color:var(--accent);
 /* Messages: same width as the login box, just below it */
 .narrow { margin-bottom:12px; }
 #message:not(:empty) { width:calc(100% - 32px); max-width:348px; margin:8px auto; padding:8px 12px; font-size:.9rem; }
+
+/* Accounts and privacy */
+label.check { display:flex; gap:8px; align-items:center; text-transform:none; letter-spacing:0; font-weight:400; font-size:.9rem; }
+a { color:var(--accent); }
+.captcha:empty { display:none; }
+.account { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; margin-top:20px; font-size:.85rem; }
+.account button { font-size:.85rem; }
+button.link.danger { color:var(--danger); }
+.doc { max-width:680px; margin:24px auto; padding:0 16px; }
+.doc h2 { font-size:1.1rem; margin:20px 0 6px; }
+.doc ul { padding-left:20px; }
