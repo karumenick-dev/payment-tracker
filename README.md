@@ -7,6 +7,7 @@ A private tracker for money in and money out. Only the admin can log in, view or
 - Filter by month and type
 - Export to CSV, Excel and PDF (Excel and PDF carry a watermark and a dated stamp)
 - Light and dark mode
+- Forgot password by email, with a notice when the password changes
 
 ## Files
 | File | Purpose |
@@ -25,6 +26,11 @@ A private tracker for money in and money out. Only the admin can log in, view or
 4. Copy your user's UID into both places in `setup.sql`, then run it in the SQL Editor.
 5. Put your project URL and publishable key in `config.js`. Never use the secret key.
 6. Serve the folder (`npx serve .`) and log in. To go live, use any static host.
+
+## Password reset
+1. Authentication > URL Configuration: set the Site URL and add a Redirect URL, both your live site address.
+2. Authentication > Emails: turn on the "Password changed" security notification.
+3. The built-in email service only sends to members of your Supabase organisation, about 2 emails an hour. Set up custom SMTP for anything more.
 
 ## Check the lock
 Before entering real data, add a test payment, then open this in a private window:
