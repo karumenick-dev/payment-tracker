@@ -6,6 +6,7 @@ Track money in and money out. Each account sees only its own records.
 - Sign up, log in and reset a forgotten password, with optional CAPTCHA
 - Add, edit and delete payments, with running totals and filters
 - Export to CSV, Excel and PDF
+- Change history of added, edited and deleted payments
 - Light and dark mode
 - Privacy notice and account deletion
 
@@ -18,6 +19,8 @@ Track money in and money out. Each account sees only its own records.
 6. Allow new users to sign up, with "Confirm email" on.
 
 Upgrading from the admin-only version? Run `migration.sql` once instead of `setup.sql`.
+
+Then run `history.sql` once to turn on the change history.
 
 ## Check the lock
 Before entering real data, add a test payment, then open this in a private window:
