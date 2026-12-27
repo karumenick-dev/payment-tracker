@@ -328,7 +328,7 @@ $("login-form").addEventListener("submit", async (e) => {
 function showCaptcha(f) {
   const box = f.querySelector(".captcha");
   if (!TURNSTILE_SITE_KEY || !window.turnstile || box.dataset.widget) return;
-  box.dataset.widget = turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, size: "flexible" });
+  box.dataset.widget = turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, size: window.innerWidth < 360 ? "compact" : "flexible" });
 }
 
 // Returns { token } to send with the request, or null if the check isn't done.
