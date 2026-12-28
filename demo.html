@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Payment Tracker demo</title>
+  <meta name="description" content="Track money in and money out.">
+  <link rel="icon" type="image/jpeg" href="favicon.jpg?v=2">
+  <link rel="apple-touch-icon" href="favicon.jpg?v=2">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+  <link rel="stylesheet" href="style.css?v=13">
+  <script src="theme.js"></script>
+</head>
+<body>
+    <section id="login-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+      <form id="login-form">
+        <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
+        <div class="captcha"></div>
+        <button>Log in</button>
+        <button type="button" id="show-signup" class="secondary">Create account</button>
+        <button type="button" id="show-forgot" class="link">Forgot password?</button>
+        <button type="button" class="secondary theme-toggle"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span>Dark</span></button>
+      </form>
+    </section>
+
+    <section id="forgot-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+      <form id="forgot-form">
+        <p>Enter your email and we'll send you a link to set a new password.</p>
+        <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <div class="captcha"></div>
+        <button>Send reset link</button>
+        <button type="button" id="back-to-login" class="link">Back to log in</button>
+      </form>
+    </section>
+
+    <section id="signup-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+      <form id="signup-form">
+        <p>Create an account to track your own money. Only you can see your records in the app.</p>
+        <label>Email <input type="email" name="email" autocomplete="username" required></label>
+        <label>Password <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm password <input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+        <label class="check"><input type="checkbox" required> <span>I am 18 or over, I have read the <a href="privacy.html" target="_blank">privacy notice</a>, and I consent to my records, including any sensitive details in them, being stored in Ireland</span></label>
+        <div class="captcha"></div>
+        <button>Create account</button>
+        <button type="button" id="signup-back" class="link">Back to log in</button>
+      </form>
+    </section>
+
+    <section id="reset-view" class="narrow" hidden>
+      <h1 class="banner"><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+      <form id="reset-form">
+        <p>Choose a new password of at least 8 characters.</p>
+        <label>New password <input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        <label>Confirm new password <input type="password" name="confirm" autocomplete="new-password" minlength="8" required></label>
+        <button>Save new password</button>
+        <button type="button" id="cancel-reset" class="link">Cancel</button>
+      </form>
+    </section>
+
+    <section id="app-view" hidden>
+      <header class="banner topbar">
+        <h1><i class="fa-solid fa-wallet" aria-hidden="true"></i> Payment Tracker</h1>
+        <div class="actions">
+          <button type="button" class="pill theme-toggle"><i class="fa-solid fa-moon" aria-hidden="true"></i> <span>Dark</span></button>
+          <button type="button" id="show-history" class="pill"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> History</button>
+          <button id="logout" class="pill"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button>
+        </div>
+      </header>
+      <main>
+      <div class="layout">
+
+      <form id="payment-form" class="card grid">
+        <h2 id="form-title">Add payment</h2>
+        <label>Date <input type="date" name="paid_on" required></label>
+        <label>Type
+          <select name="direction">
+            <option value="in">Money in</option>
+            <option value="out">Money out</option>
+          </select>
+        </label>
+        <label><span id="party-label">From</span> <input name="party" maxlength="100" required></label>
+        <label>Amount <input type="number" name="amount" min="0.01" max="9999999999.99" step="0.01" inputmode="decimal" required></label>
+        <label class="wide">Description <input name="description" maxlength="200"></label>
+        <div class="actions wide">
+          <button id="save">Add payment</button>
+          <button type="button" id="cancel" class="secondary" hidden>Cancel</button>
+        </div>
+      </form>
+
+      <div class="records">
+      <div class="totals">
+        <div class="card"><span>Money in</span><strong id="total-in" class="in"></strong></div>
+        <div class="card"><span>Money out</span><strong id="total-out" class="out"></strong></div>
+        <div class="card"><span>Balance</span><strong id="balance"></strong></div>
+      </div>
+
+      <div class="filters">
+        <label>Month <input type="month" id="filter-month"></label>
+        <label>Type
+          <select id="filter-direction">
+            <option value="">All</option>
+            <option value="in">Money in</option>
+            <option value="out">Money out</option>
+          </select>
+        </label>
+        <button type="button" id="export" class="secondary" style="align-self:end">Export to CSV</button>
+        <button type="button" id="export-excel" class="secondary" style="align-self:end">Export to Excel</button>
+        <button type="button" id="export-pdf" class="secondary" style="align-self:end">Export to PDF</button>
+      </div>
+
+      <div class="card table-wrap" tabindex="0" role="region" aria-label="Payments list">
+        <table>
+          <thead><tr><th>Date</th><th id="party-heading">From / to</th><th>Description</th><th class="num">Amount</th><th>Actions</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p id="empty" hidden>No payments to show.</p>
+      </div>
+      </div>
+      </div>
+      <p class="account"><a href="privacy.html" target="_blank">Privacy notice</a> <button type="button" id="delete-account" class="link danger">Delete my account</button></p>
+      </main>
+    </section>
+
+    <dialog id="history" aria-labelledby="history-title">
+      <div class="history-head">
+        <h2 id="history-title">Change history</h2>
+        <button type="button" id="history-close" class="link">Close</button>
+      </div>
+      <p id="history-note"></p>
+      <ul id="history-list"></ul>
+      <div class="actions">
+        <button type="button" id="history-more" class="secondary" hidden>Show older</button>
+      </div>
+      <div class="actions" id="history-downloads">
+        <span>Download history:</span>
+        <button type="button" id="history-csv" class="secondary">CSV</button>
+        <button type="button" id="history-xlsx" class="secondary">Excel</button>
+        <button type="button" id="history-pdf" class="secondary">PDF</button>
+      </div>
+    </dialog>
+
+    <p id="message" role="alert"></p>
+
+  <script src="demo.js?v=1"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@5.0.9/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <script src="config.js?v=2"></script>
+  <script src="export.js?v=2"></script>
+  <script src="app.js?v=10"></script>
+</body>
+</html>
